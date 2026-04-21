@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pesanan Saya - KOPMA MART</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<script src="data.js"></script>
+</head>
+<body>
+
+<header>
+    <nav>
+        <a href="index.html" class="logo">
+            <span class="logo-main">KOPMA <span style="color:#fff;font-weight:400">MART</span></span>
+            <span class="logo-sub">Politeknik Negeri Jember</span>
+        </a>
+        <div class="search-bar">
+            <input type="text" placeholder="Cari produk…" id="searchInput" />
+            <button onclick="window.location.href='index.html'"><i class="fa fa-search"></i></button>
+        </div>
+        <div class="nav-icons">
+            <button class="nav-icon-btn" title="Akun"><i class="fa fa-user"></i></button>
+            <button class="nav-icon-btn" title="Keranjang" onclick="window.location.href='cart.html'">
+                <i class="fa fa-shopping-cart"></i>
+                <span class="badge" id="cartBadge">0</span>
+            </button>
+        </div>
+    </nav>
+</header>
+
+<div class="orders-container">
+    <div class="orders-header">
+        <h1><i class="fa fa-clipboard-list"></i> Pesanan Saya</h1>
+        <p>Riwayat pemesanan Anda di KOPMA MART</p>
+    </div>
+    
+    <div id="ordersList"></div>
+</div>
+
+<footer>
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <div class="logo-main">KOPMA <span style="color:rgba(255,255,255,.6);font-weight:400">MART</span></div>
+            <p>Koperasi Mahasiswa Politeknik Negeri Jember.<br>Melayani kebutuhan civitas akademika dengan harga terjangkau.</p>
+        </div>
+        <div>
+            <h4>Kategori</h4>
+            <ul>
+                <li><a href="index.html">Semua Produk</a></li>
+                <li><a href="index.html">Makanan</a></li>
+                <li><a href="index.html">Minuman</a></li>
+                <li><a href="index.html">Alat Tulis Kantor</a></li>
+                <li><a href="index.html">Bahan Dapur</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4>Informasi</h4>
+            <ul>
+                <li><a href="#">Tentang Kami</a></li>
+                <li><a href="#">Cara Belanja</a></li>
+                <li><a href="#">Kebijakan Privasi</a></li>
+                <li><a href="#">Syarat &amp; Ketentuan</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4>Kontak</h4>
+            <ul>
+                <li><a href="#">📍 Poltek Negeri Jember</a></li>
+                <li><a href="#">📞 (0331) 123-456</a></li>
+                <li><a href="#">✉️ kopma@polije.ac.id</a></li>
+                <li><a href="#">📸 @kopmamart</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        © 2024 KOPMA MART – Politeknik Negeri Jember. Hak Cipta Dilindungi.
+    </div>
+</footer>
+
+<script>
+    function renderOrders() {
+        const container = document.getElementById('ordersList');
+        const orders = JSON.parse(localStorage.getItem('kopmaOrders')) || [];
+        
+        if (orders.length === 0) {
+            container.innerHTML = `
+                <div class="empty-orders">
+                    <i class="fa fa-inbox"></i>
+                    <h3>Belum Ada Pesanan</h3>
+                    <p>Anda belum melakukan pemesanan apapun</p>
+                    <a href="index.html" class="back-shop-btn">← Mulai Belanja</a>
+                </div>
+            `;
+            return;
+        }
+        
+        const sortedOrders = [...orders].reverse();
+        
+        container.innerHTML = sortedOrders.map(order => `
+            <div class="order-card">
+                <div class="order-header">
+                    <span class="order-id"><i class="fa fa-receipt"></i> ${order.id}</span>
+                    <span class="order-date"><i class="fa fa-calendar"></i> ${order.date}</span>
+                    <span class="order-status"><i class="fa fa-clock"></i> ${order.status}</span>
+                </div>
+                
+                <div class="order-customer">
+                    <p><i class="fa fa-user"></i> ${order.customer.name}</p>
+                    <p><i class="fa fa-phone"></i> ${order.customer.phone}</p>
+                    <p><i class="fa fa-map-marker"></i> ${order.customer.address || '-'}</p>
+                    <p><i class="fa fa-credit-card"></i> ${order.customer.paymentMethod}</p>
+                    <p><i class="fa fa-calendar-check"></i> Ambil: ${order.pickupDate}</p>
+                    <div class="verification-badge">
+                        <i class="fa fa-shield-alt"></i> Kode Verifikasi: ${order.verificationCode}
+                    </div>
+                </div>
+                
+                <div class="order-items">
+                    ${order.items.map(item => `
+                        <div class="order-item">
+                            <span>${item}</span>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="order-total">
+                    Total: ${formatRupiah(order.totalPrice)} (${order.totalItems} item)
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    function updateCartBadge() {
+        const cart = getCart();
+        const total = Object.values(cart).reduce((a, b) => a + b, 0);
+        const badge = document.getElementById('cartBadge');
+        if (badge) badge.textContent = total;
+    }
+    
+    renderOrders();
+    function validateOrder(orderId, correctCode) {
+    const input = document.getElementById(`input-${orderId}`).value;
+
+    if (input !== correctCode) {
+        alert("❌ Kode verifikasi salah!");
+        return;
+    }
+
+    const orders = JSON.parse(localStorage.getItem('kopmaOrders')) || [];
+    const selectedOrder = orders.find(o => o.id === orderId);
+
+    if (!selectedOrder) {
+        alert("Pesanan tidak ditemukan!");
+        return;
+    }
+
+    // Simpan untuk dibawa ke checkout
+    localStorage.setItem('selectedOrder', JSON.stringify(selectedOrder));
+
+    // Update status (opsional tapi bagus)
+    selectedOrder.status = "Sudah Diverifikasi";
+    localStorage.setItem('kopmaOrders', JSON.stringify(orders));
+
+    alert("✅ Verifikasi berhasil!");
+
+    // Pindah ke halaman checkout kamu
+    window.location.href = "chekout.html";
+}
+    updateCartBadge();
+</script>
+</body>
+</html>

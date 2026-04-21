@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KOPMA MART – Politeknik Negeri Jember</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<script src="data.js"></script>
+</head>
+<body>
+
+<header>
+    <nav>
+        <a href="index.html" class="logo">
+            <span class="logo-main">KOPMA <span style="color:#fff;font-weight:400">MART</span></span>
+            <span class="logo-sub">Politeknik Negeri Jember</span>
+        </a>
+        <div class="search-bar">
+            <input type="text" placeholder="Cari produk…" id="searchInput" />
+            <button onclick="handleSearch()"><i class="fa fa-search"></i></button>
+        </div>
+        <div class="nav-icons">
+            <button class="nav-icon-btn" title="Akun"><i class="fa fa-user"></i></button>
+            <button class="nav-icon-btn" title="Keranjang" onclick="window.location.href='cart.html'">
+                <i class="fa fa-shopping-cart"></i>
+                <span class="badge" id="cartBadge">0</span>
+            </button>
+        </div>
+    </nav>
+</header>
+
+<section class="hero">
+    <div class="hero-inner">
+        <div class="hero-text">
+            <h1>Belanja <em>Mudah,</em><br>Harga Ramah.</h1>
+            <p>Semua kebutuhan harian mahasiswa - dari snack, minuman dan alat tulis hingga produk lokal, langsung dengan harga terjangkau</p>
+            <a href="#produk" class="hero-btn">Mulai Belanja →</a>
+            <a href="pesanan.html" class="skuyy">Lihat Pesanan Saya</a>
+        </div>
+        <div class="logo-circle">
+            <img src="logo.png" class="logo-img" alt="Logo KOPMA">
+        </div>
+    </div>
+</section>
+
+<div class="category-strip">
+    <div class="category-strip-inner">
+        <button class="cat-item active" onclick="filterCategory('all')">
+            <div class="cat-icon">📦</div>
+            <div><div class="cat-label">SEMUA</div><div class="cat-desc">All Products</div></div>
+        </button>
+        <button class="cat-item" onclick="filterCategory('makanan')">
+            <div class="cat-icon">🍜</div>
+            <div><div class="cat-label">Makanan</div><div class="cat-desc">Camilan &amp; lauk</div></div>
+        </button>
+        <button class="cat-item" onclick="filterCategory('minuman')">
+            <div class="cat-icon">🧃</div>
+            <div><div class="cat-label">Minuman</div><div class="cat-desc">Segar &amp; bergizi</div></div>
+        </button>
+        <button class="cat-item" onclick="filterCategory('kantor')">
+            <div class="cat-icon">✏️</div>
+            <div><div class="cat-label">Alat Tulis</div><div class="cat-desc">ATK lengkap</div></div>
+        </button>
+        <button class="cat-item" onclick="filterCategory('dapur')">
+            <div class="cat-icon">🧂</div>
+            <div><div class="cat-label">Bahan Dapur</div><div class="cat-desc">Bumbu &amp; rempah</div></div>
+        </button>
+    </div>
+</div>
+
+<main id="produk">
+    <div class="promo-row">
+        <div class="promo-card promo-makanan" onclick="filterCategory('makanan')">
+            <div class="promo-icon">🍜</div>
+            <h3>Makanan</h3>
+            <p>Aneka camilan & makanan siap saji</p>
+        </div>
+        <div class="promo-card promo-minuman" onclick="filterCategory('minuman')">
+            <div class="promo-icon">🥤</div>
+            <h3>Minuman</h3>
+            <p>Dari teh dingin hingga minuman energi</p>
+        </div>
+        <div class="promo-card promo-kantor" onclick="filterCategory('kantor')">
+            <div class="promo-icon">✏️</div>
+            <h3>Alat Tulis Kantor</h3>
+            <p>Pensil, bolpen, klip, dan stationery</p>
+        </div>
+        <div class="promo-card promo-dapur" onclick="filterCategory('dapur')">
+            <div class="promo-icon">🧂</div>
+            <h3>Bahan Dapur</h3>
+            <p>Bumbu, tepung, minyak, dan lainnya</p>
+        </div>
+    </div>
+
+    <div class="section-header">
+        <h2 class="section-title" id="categoryTitle">📦 Semua Produk</h2>
+    </div>
+
+    <div class="product-grid" id="productGrid"></div>
+</main>
+
+<footer>
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <div class="logo-main">KOPMA <span style="color:rgba(255,255,255,.6);font-weight:400">MART</span></div>
+            <p>Koperasi Mahasiswa Politeknik Negeri Jember.<br>Melayani kebutuhan civitas akademika dengan harga terjangkau.</p>
+        </div>
+        <div>
+            <h4>Kategori</h4>
+            <ul>
+                <li><a href="#" onclick="filterCategory('all'); return false;">Semua Produk</a></li>
+                <li><a href="#" onclick="filterCategory('makanan'); return false;">Makanan</a></li>
+                <li><a href="#" onclick="filterCategory('minuman'); return false;">Minuman</a></li>
+                <li><a href="#" onclick="filterCategory('kantor'); return false;">Alat Tulis Kantor</a></li>
+                <li><a href="#" onclick="filterCategory('dapur'); return false;">Bahan Dapur</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4>Informasi</h4>
+            <ul>
+                <li><a href="#">Tentang Kami</a></li>
+                <li><a href="#">Cara Belanja</a></li>
+                <li><a href="#">Kebijakan Privasi</a></li>
+                <li><a href="#">Syarat &amp; Ketentuan</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4>Kontak</h4>
+            <ul>
+                <li><a href="#">📍 Poltek Negeri Jember</a></li>
+                <li><a href="#">📞 (0331) 123-456</a></li>
+                <li><a href="#">✉️ kopma@polije.ac.id</a></li>
+                <li><a href="#">📸 @kopmamart</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        © 2024 KOPMA MART – Politeknik Negeri Jember. Hak Cipta Dilindungi.
+    </div>
+</footer>
+
+<div class="toast" id="toast">
+    <i class="fa fa-check-circle" style="color:#8bc34a"></i>
+    <span id="toastMsg">Produk ditambahkan!</span>
+</div>
+
+<script>
+    let currentCategory = 'all';
+    
+    function filterCategory(category) {
+        currentCategory = category;
+        let filteredProducts = [];
+        let categoryName = '';
+        
+        switch(category) {
+            case 'all': filteredProducts = ALL_PRODUCTS; categoryName = 'Semua Produk'; break;
+            case 'makanan': filteredProducts = ALL_PRODUCTS.filter(p => p.category === 'makanan'); categoryName = 'Makanan'; break;
+            case 'minuman': filteredProducts = ALL_PRODUCTS.filter(p => p.category === 'minuman'); categoryName = 'Minuman'; break;
+            case 'kantor': filteredProducts = ALL_PRODUCTS.filter(p => p.category === 'kantor'); categoryName = 'Alat Tulis Kantor'; break;
+            case 'dapur': filteredProducts = ALL_PRODUCTS.filter(p => p.category === 'dapur'); categoryName = 'Bahan Dapur'; break;
+            default: filteredProducts = ALL_PRODUCTS; categoryName = 'Semua Produk';
+        }
+        
+        renderProducts(filteredProducts, categoryName);
+        
+        document.querySelectorAll('.cat-item').forEach(btn => btn.classList.remove('active'));
+        if (category === 'all') {
+            document.querySelector('.cat-item:first-child')?.classList.add('active');
+        } else {
+            const activeBtn = Array.from(document.querySelectorAll('.cat-item')).find(
+                btn => btn.textContent.includes(category === 'makanan' ? 'Makanan' : category === 'minuman' ? 'Minuman' : category === 'kantor' ? 'Alat Tulis' : 'Bahan Dapur')
+            );
+            if (activeBtn) activeBtn.classList.add('active');
+        }
+    }
+    
+    function renderProducts(productsToRender, categoryName) {
+        const grid = document.getElementById('productGrid');
+        const title = document.getElementById('categoryTitle');
+        const icons = { 'Semua Produk': '📦', 'Makanan': '🍜', 'Minuman': '🥤', 'Alat Tulis Kantor': '✏️', 'Bahan Dapur': '🧂' };
+        if (title) title.innerHTML = `${icons[categoryName] || '📦'} ${categoryName}`;
+        if (!grid) return;
+        grid.innerHTML = '';
+        if (productsToRender.length === 0) { grid.innerHTML = '<div class="empty-state">😢 Tidak ada produk ditemukan</div>'; return; }
+        
+        const cart = getCart();
+        productsToRender.forEach(p => {
+            const inCart = cart[p.id] || 0;
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.dataset.id = p.id;
+            let badgeHtml = '';
+            if (p.badge) {
+                let badgeClass = p.badge === 'Baru' ? 'new' : p.badge === 'Hot' ? 'hot' : '';
+                badgeHtml = `<span class="card-badge ${badgeClass}">${p.badge}</span>`;
+            }
+            card.innerHTML = `
+                ${badgeHtml}
+                <div class="card-img-wrap"><span class="emoji-placeholder">${p.emoji}</span></div>
+                <div class="card-body">
+                    <div class="card-name">${p.name}</div>
+                    <div class="card-weight">${p.weight}</div>
+                    <div class="card-price">${formatRupiah(p.price)}</div>
+                </div>
+                <button class="add-btn" onclick="addToCartAndRefresh(${p.id}, this)">+ TAMBAH</button>
+                <div class="qty-ctrl ${inCart > 0 ? 'visible' : ''}" id="qty-${p.id}">
+                    <button class="qty-btn" onclick="changeQtyAndRefresh(${p.id}, -1)">−</button>
+                    <span class="qty-num" id="qn-${p.id}">${inCart}</span>
+                    <button class="qty-btn" onclick="changeQtyAndRefresh(${p.id}, 1)">+</button>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+    
+    function addToCartAndRefresh(id, btn) {
+        addToCart(id);
+        btn.style.display = 'none';
+        const qtyCtrl = document.getElementById(`qty-${id}`);
+        if (qtyCtrl) {
+            qtyCtrl.classList.add('visible');
+            const qn = document.getElementById(`qn-${id}`);
+            if (qn) qn.textContent = getCart()[id] || 0;
+        }
+        const product = ALL_PRODUCTS.find(p => p.id === id);
+        if (product) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = `${product.name} ditambahkan!`;
+            toast.classList.add('show');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+        updateCartBadge();
+    }
+    
+    function changeQtyAndRefresh(id, delta) {
+        changeQuantity(id, delta);
+        const newQty = getCart()[id] || 0;
+        const qn = document.getElementById(`qn-${id}`);
+        if (qn) qn.textContent = newQty;
+        if (newQty === 0) {
+            const qtyCtrl = document.getElementById(`qty-${id}`);
+            if (qtyCtrl) qtyCtrl.classList.remove('visible');
+            const card = document.querySelector(`.product-card[data-id="${id}"]`);
+            if (card) {
+                const addBtn = card.querySelector('.add-btn');
+                if (addBtn) addBtn.style.display = '';
+            }
+        }
+        updateCartBadge();
+    }
+    
+    function handleSearch() {
+        const q = document.getElementById('searchInput').value.toLowerCase().trim();
+        if (!q) { filterCategory('all'); return; }
+        const filtered = ALL_PRODUCTS.filter(p => p.name.toLowerCase().includes(q));
+        renderProducts(filtered, `Hasil pencarian: "${q}"`);
+        document.querySelectorAll('.cat-item').forEach(btn => btn.classList.remove('active'));
+    }
+    
+    document.getElementById('searchInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') handleSearch(); });
+    
+    filterCategory('all');
+    updateCartBadge();
+</script>
+</body>
+</html>

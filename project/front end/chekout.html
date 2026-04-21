@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Validasi Pemesanan - KOPMA MART</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<script src="data.js"></script>
+</head>
+<body>
+
+<header>
+    <nav>
+        <a href="index.html" class="logo">
+            <span class="logo-main">KOPMA <span style="color:#fff;font-weight:400">MART</span></span>
+            <span class="logo-sub">Politeknik Negeri Jember</span>
+        </a>
+        <div class="search-bar">
+            <input type="text" placeholder="Cari produk…" id="searchInput" />
+            <button onclick="window.location.href='index.html'"><i class="fa fa-search"></i></button>
+        </div>
+        <div class="nav-icons">
+            <button class="nav-icon-btn" title="Akun"><i class="fa fa-user"></i></button>
+            <button class="nav-icon-btn" title="Keranjang" onclick="window.location.href='cart.html'">
+                <i class="fa fa-shopping-cart"></i>
+                <span class="badge" id="cartBadge">0</span>
+            </button>
+        </div>
+    </nav>
+</header>
+
+<div class="validation-container">
+    <div class="validation-card">
+        <div class="validation-header">
+            <h1><i class="fa fa-check-circle"></i> VALIDASI PEMESANAN</h1>
+            <p>Pastikan data pemesanan Anda sudah benar sebelum checkout</p>
+        </div>
+        <div class="validation-body" id="validationBody"></div>
+    </div>
+</div>
+
+<div class="verification-modal" id="verificationModal">
+    <div class="verification-content">
+        <i class="fa fa-shield-alt"></i>
+        <h3>🔐 Verifikasi Keamanan</h3>
+        <p>Masukkan kode verifikasi untuk memastikan pesanan Anda valid</p>
+        <div class="verification-code" id="verificationCode">0000</div>
+        <input type="text" class="verification-input" id="verificationInput" placeholder="KODE" maxlength="4" autocomplete="off">
+        <button class="verify-btn" onclick="verifyOrder()">
+            <i class="fa fa-check"></i> Konfirmasi Pesanan
+        </button>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <div class="logo-main">KOPMA <span style="color:rgba(255,255,255,.6);font-weight:400">MART</span></div>
+            <p>Koperasi Mahasiswa Politeknik Negeri Jember.<br>Melayani kebutuhan civitas akademika dengan harga terjangkau.</p>
+        </div>
+        <div>
+            <h4>Kategori</h4>
+            <ul>
+                <li><a href="index.html">Semua Produk</a></li>
+                <li><a href="index.html">Makanan</a></li>
+                <li><a href="index.html">Minuman</a></li>
+                <li><a href="index.html">Alat Tulis Kantor</a></li>
+                <li><a href="index.html">Bahan Dapur</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4>Informasi</h4>
+            <ul>
+                <li><a href="#">Tentang Kami</a></li>
+                <li><a href="#">Cara Belanja</a></li>
+                <li><a href="#">Kebijakan Privasi</a></li>
+                <li><a href="#">Syarat &amp; Ketentuan</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4>Kontak</h4>
+            <ul>
+                <li><a href="#">📍 Poltek Negeri Jember</a></li>
+                <li><a href="#">📞 (0331) 123-456</a></li>
+                <li><a href="#">✉️ kopma@polije.ac.id</a></li>
+                <li><a href="#">📸 @kopmamart</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        © 2024 KOPMA MART – Politeknik Negeri Jember. Hak Cipta Dilindungi.
+    </div>
+</footer>
+
+<script>
+    let currentVerificationCode = '';
+    
+    function generateVerificationCode() {
+        return Math.floor(1000 + Math.random() * 9000).toString();
+    }
+    
+    function renderValidation() {
+        const container = document.getElementById('validationBody');
+        const cart = getCart();
+        const cartItems = Object.entries(cart);
+        
+        const grouped = { makanan: [], minuman: [], kantor: [], dapur: [] };
+        let totalItems = 0;
+        let totalPrice = 0;
+        
+        for (const [id, qty] of cartItems) {
+            const product = ALL_PRODUCTS.find(p => p.id == id);
+            if (product) {
+                grouped[product.category].push({ ...product, qty });
+                totalItems += qty;
+                totalPrice += product.price * qty;
+            }
+        }
+        
+        const categoryConfig = {
+            makanan: { icon: '🍜', title: 'Makanan', desc: 'Rasa kecil yang memberi warna pada hari' },
+            minuman: { icon: '🥤', title: 'Minuman', desc: 'Minuman segar untuk menemani galau mu' },
+            kantor: { icon: '✏️', title: 'Alat Tulis Kantor', desc: 'Dari tinta dan kertas, lahirlah gagasan yang tak berbatas' },
+            dapur: { icon: '🧂', title: 'Bahan Dapur', desc: 'Dari bumbu racik, saos, tepung, garam, dan mie instan' }
+        };
+        
+        if (cartItems.length === 0) {
+            container.innerHTML = `
+                <div class="empty-cart-checkout">
+                    <i class="fa fa-shopping-cart"></i>
+                    <h3>Keranjang Kosong</h3>
+                    <p>Belum ada produk yang dipilih untuk dipesan</p>
+                    <a href="index.html" class="btn-order" style="display:inline-block;text-decoration:none;padding:12px 30px;">← Mulai Belanja</a>
+                </div>
+            `;
+            updateCartBadge();
+            return;
+        }
+        
+        let html = '';
+        for (const [cat, items] of Object.entries(grouped)) {
+            if (items.length > 0) {
+                const config = categoryConfig[cat];
+                html += `
+                    <div class="category-section">
+                        <div class="category-title">
+                            <span>${config.icon}</span> ${config.title}
+                        </div>
+                        <div class="category-desc">${config.desc}</div>
+                        <div class="category-items">
+                            ${items.map(item => `
+                                <div class="item-row">
+                                    <span class="item-name">${item.name}</span>
+                                    <span class="item-qty">${item.qty} item</span>
+                                    <span class="item-price">${formatRupiah(item.price * item.qty)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        
+        html += `
+            <div class="form-section">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label><i class="fa fa-user"></i> Nama Lengkap</label>
+                        <input type="text" id="customerName" placeholder="Masukkan nama lengkap" value="Aries">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa fa-calendar"></i> Tanggal Pengambilan</label>
+                        <input type="date" id="pickupDate" value="2026-03-31">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa fa-phone"></i> Nomor WhatsApp</label>
+                        <input type="tel" id="customerPhone" placeholder="+62 xxx xxx xxx" value="+62 812 6571 6782">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa fa-map-marker"></i> Alamat</label>
+                        <input type="text" id="customerAddress" placeholder="Alamat lengkap" value="Jl. Eduado No.15K">
+                    </div>
+                    <div class="form-group full-width">
+                        <label><i class="fa fa-credit-card"></i> Metode Pembayaran</label>
+                        <div class="payment-methods">
+                            <div class="payment-option">
+                                <input type="radio" name="payment" id="qris" value="QRIS" checked>
+                                <label for="qris">
+                                    <i class="fa fa-qrcode"></i>
+                                    <span>QRIS</span>
+                                </label>
+                            </div>
+                            <div class="payment-option">
+                                <input type="radio" name="payment" id="cash" value="Tunai">
+                                <label for="cash">
+                                    <i class="fa fa-money-bill"></i>
+                                    <span>Tunai</span>
+                                </label>
+                            </div>
+                            <div class="payment-option">
+                                <input type="radio" name="payment" id="transfer" value="Transfer Bank">
+                                <label for="transfer">
+                                    <i class="fa fa-university"></i>
+                                    <span>Transfer Bank</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="order-summary">
+                    <div class="summary-row">
+                        <span>📦 Total Item</span>
+                        <span><strong>${totalItems}</strong> item</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>💰 Total Harga</span>
+                        <span>${formatRupiah(totalPrice)}</span>
+                    </div>
+                </div>
+                
+                <div class="info-note">
+                    <i class="fa fa-info-circle"></i>
+                    <p>Silahkan ambil ke KOPMA setelah melakukan konfirmasi pesanan. Bawa kode verifikasi yang akan diberikan.</p>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn-cancel" onclick="window.location.href='cart.html'">
+                        <i class="fa fa-arrow-left"></i> Batal
+                    </button>
+                    <button class="btn-order" onclick="startVerification()">
+                        <i class="fa fa-check-circle"></i> Pesan Sekarang
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        container.innerHTML = html;
+        updateCartBadge();
+    }
+    
+    function startVerification() {
+        const name = document.getElementById('customerName')?.value.trim();
+        const phone = document.getElementById('customerPhone')?.value.trim();
+        const date = document.getElementById('pickupDate')?.value;
+        
+        if (!name) { alert('❌ Nama lengkap harus diisi!'); return; }
+        if (!phone) { alert('❌ Nomor HP harus diisi!'); return; }
+        if (!date) { alert('❌ Tanggal pengambilan harus diisi!'); return; }
+        
+        currentVerificationCode = generateVerificationCode();
+        document.getElementById('verificationCode').textContent = currentVerificationCode;
+        document.getElementById('verificationInput').value = '';
+        document.getElementById('verificationModal').classList.add('active');
+    }
+    
+    function verifyOrder() {
+        const inputCode = document.getElementById('verificationInput').value;
+        if (inputCode !== currentVerificationCode) {
+            alert('❌ Kode verifikasi salah! Pesanan dibatalkan.');
+            return;
+        }
+        processOrder();
+    }
+    
+    function processOrder() {
+        const cart = getCart();
+        const name = document.getElementById('customerName').value;
+        const phone = document.getElementById('customerPhone').value;
+        const address = document.getElementById('customerAddress').value;
+        const pickupDate = document.getElementById('pickupDate').value;
+        const paymentMethod = document.querySelector('input[name="payment"]:checked')?.value || 'QRIS';
+        
+        let totalItems = 0;
+        let totalPrice = 0;
+        let orderDetails = [];
+        
+        for (const [id, qty] of Object.entries(cart)) {
+            const product = ALL_PRODUCTS.find(p => p.id == id);
+            if (product) {
+                totalItems += qty;
+                totalPrice += product.price * qty;
+                orderDetails.push(`${product.name} x${qty} = ${formatRupiah(product.price * qty)}`);
+            }
+        }
+        
+        const formattedDate = new Date(pickupDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        const orderTime = new Date().toLocaleString('id-ID');
+        const orderId = 'KOPMA-' + Date.now().toString().slice(-8);
+        const verificationCode = currentVerificationCode;
+        
+        const orders = JSON.parse(localStorage.getItem('kopmaOrders')) || [];
+        orders.push({
+            id: orderId, verificationCode, date: orderTime, pickupDate: formattedDate,
+            customer: { name, phone, address, paymentMethod },
+            items: orderDetails, totalItems, totalPrice, status: 'Menunggu Konfirmasi'
+        });
+        localStorage.setItem('kopmaOrders', JSON.stringify(orders));
+        
+        clearCart();
+        document.getElementById('verificationModal').classList.remove('active');
+        
+        alert(`✅ Pesanan Berhasil!\n\nKode Verifikasi: ${verificationCode}\nTotal: ${formatRupiah(totalPrice)}\n\nSimpan kode verifikasi untuk pengambilan pesanan.`);
+        
+        setTimeout(() => { window.location.href = 'pesanan.html'; }, 2000);
+    }
+    
+    function handleSearch() {
+        const query = document.getElementById('searchInput')?.value;
+        if (query) {
+            localStorage.setItem('searchQuery', query);
+            window.location.href = 'index.html';
+        }
+    }
+    
+    document.getElementById('searchInput')?.addEventListener('keydown', e => {
+        if (e.key === 'Enter') handleSearch();
+    });
+    
+    renderValidation();
+    updateCartBadge();
+</script>
+</body>
+</html>

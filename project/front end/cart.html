@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Keranjang Belanja - KOPMA MART</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<script src="data.js"></script>
+</head>
+<body>
+
+<header>
+    <nav>
+        <a href="index.html" class="logo">
+            <span class="logo-main">KOPMA <span style="color:#fff;font-weight:400">MART</span></span>
+            <span class="logo-sub">Politeknik Negeri Jember</span>
+        </a>
+        <div class="nav-icons">
+            <button class="nav-icon-btn" title="Akun"><i class="fa fa-user"></i></button>
+            <button class="nav-icon-btn" title="Keranjang" onclick="window.location.href='cart.html'">
+                <i class="fa fa-shopping-cart"></i>
+                <span class="badge" id="cartBadge">0</span>
+            </button>
+        </div>
+    </nav>
+</header>
+
+<div class="cart-container">
+    <h1 style="color: var(--green-dark); margin-bottom: 25px;">🛒 Keranjang Belanja</h1>
+    <div class="cart-layout">
+        <div class="cart-items" id="cartItemsContainer"></div>
+        <div class="cart-summary">
+            <h3>Ringkasan Belanja</h3>
+            <div class="summary-row"><span>Total Item</span><span id="totalItems">0</span></div>
+            <div class="summary-row total"><span>Total Harga</span><span id="totalPrice">Rp 0</span></div>
+            <a href="checkout.html" class="checkout-btn">
+                <i class="fa fa-credit-card"></i> Lanjut ke Validasi
+            </a>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <div class="logo-main">KOPMA MART</div>
+            <p>Koperasi Mahasiswa Politeknik Negeri Jember.</p>
+        </div>
+        <div><h4>Kategori</h4><ul><li><a href="index.html">Semua Produk</a></li></ul></div>
+        <div><h4>Informasi</h4><ul><li><a href="#">Tentang Kami</a></li></ul></div>
+        <div><h4>Kontak</h4><ul><li><a href="#">📍 Poltek Negeri Jember</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">© 2024 KOPMA MART</div>
+</footer>
+
+<script>
+    function renderCart() {
+        const container = document.getElementById('cartItemsContainer');
+        const cart = getCart();
+        const cartItems = Object.entries(cart);
+        
+        if (cartItems.length === 0) {
+            container.innerHTML = `<div class="empty-cart"><i class="fa fa-shopping-cart"></i><h3>Keranjang Kosong</h3><p>Belum ada produk yang ditambahkan</p><a href="index.html" class="back-shop">← Mulai Belanja</a></div>`;
+            document.getElementById('totalItems').textContent = '0';
+            document.getElementById('totalPrice').textContent = formatRupiah(0);
+            return;
+        }
+        
+        let html = `<div class="cart-header"><span>Produk</span><span>Harga</span><span>Jumlah</span><span></span></div>`;
+        let totalItems = 0;
+        let totalPrice = 0;
+        
+        for (const [id, qty] of cartItems) {
+            const product = ALL_PRODUCTS.find(p => p.id == id);
+            if (!product) continue;
+            const subtotal = product.price * qty;
+            totalItems += qty;
+            totalPrice += subtotal;
+            
+            html += `
+                <div class="cart-item">
+                    <div class="product-info">
+                        <div class="product-emoji">${product.emoji}</div>
+                        <div class="product-details">
+                            <h4>${product.name}</h4>
+                            <div class="weight">${product.weight}</div>
+                        </div>
+                    </div>
+                    <div class="cart-price">${formatRupiah(product.price)}</div>
+                    <div class="cart-quantity">
+                        <button onclick="updateQty(${id}, -1)">−</button>
+                        <span>${qty}</span>
+                        <button onclick="updateQty(${id}, 1)">+</button>
+                    </div>
+                    <div class="cart-subtotal">${formatRupiah(subtotal)}</div>
+                    <button class="remove-item" onclick="removeItem(${id})"><i class="fa fa-trash"></i></button>
+                </div>
+            `;
+        }
+        
+        container.innerHTML = html;
+        document.getElementById('totalItems').textContent = totalItems;
+        document.getElementById('totalPrice').textContent = formatRupiah(totalPrice);
+        updateCartBadge();
+    }
+    
+    function updateQty(id, delta) {
+        changeQuantity(id, delta);
+        renderCart();
+    }
+    
+    function removeItem(id) {
+        removeFromCart(id);
+        renderCart();
+    }
+    
+    renderCart();
+    function validateOrder(orderId, correctCode) {
+    const input = document.getElementById(`input-${orderId}`).value;
+
+    if (input !== correctCode) {
+        alert("❌ Kode verifikasi salah!");
+        return;
+    }
+
+    const orders = JSON.parse(localStorage.getItem('kopmaOrders')) || [];
+    const selectedOrder = orders.find(o => o.id === orderId);
+
+    if (!selectedOrder) {
+        alert("Pesanan tidak ditemukan!");
+        return;
+    }
+
+    // Simpan untuk dibawa ke checkout
+    localStorage.setItem('selectedOrder', JSON.stringify(selectedOrder));
+
+    // Update status (opsional tapi bagus)
+    selectedOrder.status = "Sudah Diverifikasi";
+    localStorage.setItem('kopmaOrders', JSON.stringify(orders));
+
+    alert("✅ Verifikasi berhasil!");
+
+    // Pindah ke halaman checkout kamu
+    window.location.href = "chekout.html";
+}
+    updateCartBadge();
+</script>
+</body>
+</html>
